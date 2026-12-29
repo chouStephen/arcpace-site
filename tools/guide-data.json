@@ -1,354 +1,210 @@
 {
  "wear": [
   {
-   "tempF": 10,
+   "tempF": 0,
+   "dewF": -10,
    "items": [
-    {
-     "label": "Base + mid + windproof shell",
-     "why": "Three layers, nothing cotton"
-    },
-    {
-     "label": "Thermal tights + wind briefs",
-     "why": "Bitter cold"
-    },
-    {
-     "label": "Insulated gloves",
-     "why": "Hands lose heat first"
-    },
-    {
-     "label": "Buff or neck gaiter",
-     "why": "Warms the air you breathe"
-    },
-    {
-     "label": "Beanie over ears",
-     "why": "Ears are the first to sting"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Base + mid + windproof shell",
+    "Thermal tights + wind briefs",
+    "Insulated gloves",
+    "Buff or neck gaiter",
+    "Beanie over ears",
+    "Sunglasses"
+   ]
+  },
+  {
+   "tempF": 5,
+   "dewF": -5,
+   "items": [
+    "Base + mid + windproof shell",
+    "Thermal tights + wind briefs",
+    "Insulated gloves",
+    "Buff or neck gaiter",
+    "Beanie over ears",
+    "Sunglasses"
+   ]
+  },
+  {
+   "tempF": 10,
+   "dewF": 0,
+   "items": [
+    "Base + mid + windproof shell",
+    "Thermal tights + wind briefs",
+    "Insulated gloves",
+    "Buff or neck gaiter",
+    "Beanie over ears",
+    "Sunglasses"
+   ]
+  },
+  {
+   "tempF": 15,
+   "dewF": 5,
+   "items": [
+    "Base + mid + windproof shell",
+    "Thermal tights + wind briefs",
+    "Insulated gloves",
+    "Buff or neck gaiter",
+    "Beanie over ears",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 20,
+   "dewF": 10,
    "items": [
-    {
-     "label": "Thermal top + wind jacket",
-     "why": "Two layers, outer one windproof"
-    },
-    {
-     "label": "Thermal tights",
-     "why": "Below freezing"
-    },
-    {
-     "label": "Insulated gloves",
-     "why": "Hands lose heat first"
-    },
-    {
-     "label": "Buff or neck gaiter",
-     "why": "Warms the air you breathe"
-    },
-    {
-     "label": "Beanie over ears",
-     "why": "Ears are the first to sting"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Thermal top + wind jacket",
+    "Thermal tights",
+    "Insulated gloves",
+    "Buff or neck gaiter",
+    "Beanie over ears",
+    "Sunglasses"
+   ]
+  },
+  {
+   "tempF": 25,
+   "dewF": 15,
+   "items": [
+    "Thermal top + wind jacket",
+    "Thermal tights",
+    "Insulated gloves",
+    "Buff or neck gaiter",
+    "Beanie over ears",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 30,
+   "dewF": 20,
    "items": [
-    {
-     "label": "Long sleeve + light vest",
-     "why": "Core warm, arms free to dump heat"
-    },
-    {
-     "label": "Tights",
-     "why": "Cold enough for covered legs"
-    },
-    {
-     "label": "Light gloves",
-     "why": "Hands lose heat first"
-    },
-    {
-     "label": "Beanie over ears",
-     "why": "Ears are the first to sting"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Thermal top + wind jacket",
+    "Thermal tights",
+    "Light gloves",
+    "Buff or neck gaiter",
+    "Beanie over ears",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 35,
+   "dewF": 25,
    "items": [
-    {
-     "label": "Long sleeve + light vest",
-     "why": "Core warm, arms free to dump heat"
-    },
-    {
-     "label": "Tights",
-     "why": "Cold enough for covered legs"
-    },
-    {
-     "label": "Light gloves",
-     "why": "Hands lose heat first"
-    },
-    {
-     "label": "Headband over ears",
-     "why": "Ears feel the cold before the rest of you"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Long sleeve + light vest",
+    "Tights",
+    "Light gloves",
+    "Beanie over ears",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 40,
+   "dewF": 30,
    "items": [
-    {
-     "label": "Long sleeve, light",
-     "why": "Feels much warmer once you're moving"
-    },
-    {
-     "label": "Shorts or capris",
-     "why": "Cool enough that either works"
-    },
-    {
-     "label": "Light gloves",
-     "why": "Hands lose heat first"
-    },
-    {
-     "label": "Headband over ears",
-     "why": "Ears feel the cold before the rest of you"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Long sleeve + light vest",
+    "Tights",
+    "Light gloves",
+    "Headband over ears",
+    "Cap",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 45,
+   "dewF": 35,
    "items": [
-    {
-     "label": "Short sleeve + arm warmers",
-     "why": "Shed the sleeves once you are warm"
-    },
-    {
-     "label": "Shorts",
-     "why": "Legs warm up fast"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Short sleeve + arm warmers",
+    "Shorts",
+    "Cap",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 50,
+   "dewF": 40,
    "items": [
-    {
-     "label": "Technical tee",
-     "why": "Feels much warmer once you're moving"
-    },
-    {
-     "label": "Shorts",
-     "why": "Warm enough for bare legs"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Short sleeve + arm warmers",
+    "Shorts",
+    "Cap",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 55,
+   "dewF": 45,
    "items": [
-    {
-     "label": "Technical tee",
-     "why": "Feels much warmer once you're moving"
-    },
-    {
-     "label": "Shorts",
-     "why": "Warm enough for bare legs"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Technical tee",
+    "Shorts",
+    "Cap",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 60,
+   "dewF": 50,
    "items": [
-    {
-     "label": "Technical tee",
-     "why": "Feels much warmer once you're moving"
-    },
-    {
-     "label": "Shorts",
-     "why": "Warm enough for bare legs"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Technical tee",
+    "Shorts",
+    "Cap",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 65,
+   "dewF": 55,
    "items": [
-    {
-     "label": "Technical tee",
-     "why": "Feels much warmer once you're moving"
-    },
-    {
-     "label": "Shorts",
-     "why": "Warm enough for bare legs"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Technical tee",
+    "Shorts",
+    "Cap",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 70,
+   "dewF": 55,
    "items": [
-    {
-     "label": "Singlet or shirtless",
-     "why": "Feels much warmer once you're moving"
-    },
-    {
-     "label": "Split shorts",
-     "why": "Maximum airflow"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Singlet or shirtless",
+    "Split shorts",
+    "Cap",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 75,
+   "dewF": 55,
    "items": [
-    {
-     "label": "Singlet or shirtless",
-     "why": "Feels much warmer once you're moving"
-    },
-    {
-     "label": "Split shorts",
-     "why": "Maximum airflow"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Singlet or shirtless",
+    "Split shorts",
+    "Cap",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 80,
+   "dewF": 55,
    "items": [
-    {
-     "label": "Singlet or shirtless",
-     "why": "Feels much warmer once you're moving"
-    },
-    {
-     "label": "Split shorts",
-     "why": "Maximum airflow"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Singlet or shirtless",
+    "Split shorts",
+    "Cap",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 85,
+   "dewF": 55,
    "items": [
-    {
-     "label": "Singlet or shirtless",
-     "why": "Feels much warmer once you're moving"
-    },
-    {
-     "label": "Split shorts",
-     "why": "Maximum airflow"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Singlet or shirtless",
+    "Split shorts",
+    "Cap",
+    "Sunglasses"
    ]
   },
   {
    "tempF": 90,
+   "dewF": 55,
    "items": [
-    {
-     "label": "Singlet or shirtless",
-     "why": "Feels much warmer once you're moving"
-    },
-    {
-     "label": "Split shorts",
-     "why": "Maximum airflow"
-    },
-    {
-     "label": "Cap",
-     "why": "UV index 8"
-    },
-    {
-     "label": "Sunglasses",
-     "why": "UV index 8"
-    }
+    "Singlet or shirtless",
+    "Split shorts",
+    "Cap",
+    "Sunglasses"
    ]
   }
  ],

@@ -2,10 +2,13 @@
 """
 Builds the guide pages. The clothing table and WBGT examples come from
 tools/guide-data.json, a cut of the ArcPace app's model output holding only
-what the pages show (the pace model stays private: never publish it):
+what the pages show (the pace model stays private: never publish it).
+"wear" comes from tools/fetch_wear.py, keyed to the air temperature; don't
+take it from scripts/site-tables.ts, whose temperatures are feels-like.
+"wbgt" is that script's, pasted in:
 
-    cd ../runcast && npx tsx scripts/site-tables.ts | jq '{wear, wbgt}' > ../arcpace-site/tools/guide-data.json
-    cd ../arcpace-site && python3 tools/build_guides.py
+    cd ../runcast && npx tsx scripts/site-tables.ts | jq '{wbgt}'
+    cd ../arcpace-site && python3 tools/fetch_wear.py && python3 tools/build_guides.py
 
 Also writes sitemap.xml, since the guide list lives here.
 """
@@ -40,11 +43,11 @@ def signed(sec):
 
 
 STYLE = """
-  :root { --bg:#FBFBFD; --ink:#1B1F2A; --dim:#5A6070; --faint:#8A90A0; --rule:#E6E8EE; --accent:#0E8A5C; --cell:#F1F3F7; }
+  :root { --bg:#FBFBFD; --ink:#1B1F2A; --dim:#5A6070; --faint:#676D7D; --rule:#E6E8EE; --accent:#0E8A5C; --cell:#F1F3F7; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg:#07090F; --ink:#F4F6FB; --dim:rgba(244,246,251,0.72); --faint:rgba(244,246,251,0.42); --rule:rgba(255,255,255,0.10); --accent:#3DDC97; --cell:rgba(255,255,255,0.05); color-scheme:dark; }
+    :root:not([data-theme="light"]) { --bg:#07090F; --ink:#F4F6FB; --dim:rgba(244,246,251,0.72); --faint:rgba(244,246,251,0.52); --rule:rgba(255,255,255,0.10); --accent:#3DDC97; --cell:rgba(255,255,255,0.05); color-scheme:dark; }
   }
-  :root[data-theme="dark"] { --bg:#07090F; --ink:#F4F6FB; --dim:rgba(244,246,251,0.72); --faint:rgba(244,246,251,0.42); --rule:rgba(255,255,255,0.10); --accent:#3DDC97; --cell:rgba(255,255,255,0.05); color-scheme:dark; }
+  :root[data-theme="dark"] { --bg:#07090F; --ink:#F4F6FB; --dim:rgba(244,246,251,0.72); --faint:rgba(244,246,251,0.52); --rule:rgba(255,255,255,0.10); --accent:#3DDC97; --cell:rgba(255,255,255,0.05); color-scheme:dark; }
   :root[data-theme="light"] { color-scheme:light; }
   html { background:var(--bg); color:var(--ink); }
   body { margin:0; padding:0; font:16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing:antialiased; }
@@ -86,10 +89,10 @@ STYLE = """
 PENDING = []
 
 
-def page(path, title, description, h1, body, faq, crumb, sources=None, meta_line="Figures from the ArcPace weather model", updated=UPDATED):
+def page(path, title, description, h1, body, faq, crumb, sources=None, meta_line="Figures from the ArcPace weather model", updated=UPDATED, published=None):
     """Queue a page. Pages are written last, once every page's title is known for the related links."""
     PENDING.append(dict(path=path, title=title, description=description, h1=h1, body=body, faq=faq,
-                        crumb=crumb, sources=sources, meta_line=meta_line, updated=updated))
+                        crumb=crumb, sources=sources, meta_line=meta_line, updated=updated, published=published))
     return path
 
 
@@ -105,7 +108,7 @@ def anchors(markup):
     return re.sub(r"<h2>(.*?)</h2>", one, markup)
 
 
-def render(path, title, description, h1, body, faq, crumb, sources, meta_line, related_html="", updated=UPDATED):
+def render(path, title, description, h1, body, faq, crumb, sources, meta_line, related_html="", updated=UPDATED, published=None):
     """One guide page: its own title and description, Article, FAQPage and BreadcrumbList data."""
     url = f"{SITE}/{path}"
     ld = [
@@ -115,7 +118,7 @@ def render(path, title, description, h1, body, faq, crumb, sources, meta_line, r
             "headline": h1,
             "description": description,
             "url": url,
-            "datePublished": updated,
+            "datePublished": published or updated,
             "dateModified": updated,
             "author": {"@type": "Organization", "name": "ArcPace", "url": SITE + "/"},
             "publisher": {"@type": "Organization", "name": "ArcPace", "url": SITE + "/",
@@ -166,7 +169,7 @@ def render(path, title, description, h1, body, faq, crumb, sources, meta_line, r
 <meta property="og:image" content="{SITE}/img/og-v4.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}, app-argument={url}">
+<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}, app-argument={SITE}/open, affiliate-data=pt=129456503&amp;ct=web-banner&amp;mt=8">
 <link rel="stylesheet" href="/site-bar.css">
 <style>{STYLE}</style>
 <script>
@@ -276,36 +279,74 @@ pace_faq = [
 ]
 
 # ---------------------------------------------------------------- wear ----
+# Air temperature, sunny, dry, 5 mph: the same inputs the calculator links below open with.
+SUN_KIT = {"Cap", "Sunglasses"}  # in the caption, not on every row
 groups = []
 for w in D["wear"]:
-    items = [i["label"] for i in w["items"]]
+    items = [i for i in w["items"] if i not in SUN_KIT]
     if groups and groups[-1]["items"] == items:
         groups[-1]["to"] = w["tempF"]
     else:
         groups.append({"from": w["tempF"], "to": w["tempF"], "items": items})
 
 
+def celsius(f):
+    return str(round((f - 32) * 5 / 9)).replace("-", "−")
+
+
 def span(g, last):
     if last:
-        return f"{g['from']}°F and up"
-    return f"{g['from']}°F" if g["from"] == g["to"] else f"{g['from']}–{g['to']}°F"
+        return f"{g['from']}°F and up", f"{celsius(g['from'])}°C and up"
+    if g["from"] == g["to"]:
+        return f"{g['from']}°F", f"{celsius(g['from'])}°C"
+    return f"{g['from']}–{g['to']}°F", f"{celsius(g['from'])} to {celsius(g['to'])}°C"
 
 
 wear_rows = "".join(
-    f"<tr><td><strong>{span(g, k == len(groups) - 1)}</strong></td><td class='wrap'>{esc(', '.join(g['items']))}</td></tr>"
+    "<tr><td><strong>{}</strong></td><td>{}</td>".format(*span(g, k == len(groups) - 1))
+    + f"<td class='wrap'>{esc(', '.join(g['items']))}</td></tr>"
     for k, g in enumerate(groups))
 tee = next(g for g in groups if "Technical tee" in g["items"])
 singlet = next(g for g in groups if any("Singlet" in x for x in g["items"]))
 tights = [g for g in groups if any("ights" in x for x in g["items"])]
+if (tights[-1]["to"], tee["from"], tee["to"], singlet["from"]) != (40, 55, 65, 70):
+    raise SystemExit("The kit bands moved: recheck the wear page's prose against the calculator, then this line.")
+
+# One section per question people ask. The kit line is the table's; the advice was checked on the calculator.
+BANDS = [
+    ("70 degrees and up", 70, "Under cloud, in light rain or in a 15 mph wind, a tee and shorts do the job at 70°F. "
+     "From the 80s up, when you go and how hard you run matter more than kit: <a href='/guides/running-in-the-heat/'>how to run in the heat</a>."),
+    ("60 degrees", 60, "The same kit works from about 55 to 65°F. In light rain, add a brimmed cap. In a 15 mph wind, a top with a windproof front helps."),
+    ("50 degrees", 50, "Push the arm warmers down once you're warm. In light rain, change to a light long sleeve, a brimmed cap and a water-resistant shell, "
+     "with light gloves to start. In a 15 mph wind, add a windproof front."),
+    ("40 degrees", 40, "The 40s change fastest: a light long sleeve with shorts or capris in the low 40s, then short sleeves with arm warmers and shorts by 45°F in the sun. "
+     "In light rain at 40°F, add a brimmed cap and a water-resistant shell. In a 15 mph wind, swap the headband for a beanie and add a windproof front."),
+    ("30 degrees", 30, "By 35°F, a long sleeve with a light vest and regular tights is enough. In snow, or with 10 mph of wind or more, change to insulated gloves."),
+    ("20 degrees", 20, "In snow, or with 10 mph of wind or more, dress as you would for 10°F: three layers with a windproof shell on the outside."),
+    ("10 degrees or colder", 10, "The same kit covers 15°F down to 0°F. Nothing cotton, and no bare skin. At 0°F, a 20 mph wind takes the wind chill below −20°F, "
+     "where skin can freeze in about 30 minutes: run indoors. <a href='/guides/running-in-the-cold/'>Running in the cold</a>."),
+]
+
+
+def band(name, t, advice):
+    w = next(w for w in D["wear"] if w["tempF"] == t)
+    kit = ", ".join(i for i in w["items"] if i not in SUN_KIT)
+    return (f"<h2>What to wear running in {name}</h2>\n<p><strong>{esc(kit)}.</strong> {advice}</p>\n"
+            f"<p><a href='/calculator/?temp={t}&amp;dew={w['dewF']}&amp;wind=5&amp;pace=10:00&amp;sky=sun&amp;precip=none'>Check your exact weather</a></p>")
+
+
 wear_body = f"""
 <div class="answer"><p><strong>Short answer:</strong> dress for about 15–20°F warmer than it is, because you warm up within the
-first mile. In dry weather with light wind: a technical tee and shorts from about {tee['from']}°F to {tee['to']}°F,
-a singlet from about {singlet['from']}°F, and tights below about {tights[-1]['to'] + 5}°F.
+first mile. On a dry, sunny day with light wind: a singlet from about {singlet['from']}°F, a technical tee and shorts from about {tee['from']}°F,
+short sleeves with arm warmers and shorts from about 45°F, and tights at about {tights[-1]['to']}°F and below.
 You should feel slightly cold at the door.</p></div>
 
 <h2>What to wear, by temperature</h2>
-<div class='scroll'><table><caption>Daytime, dry, light wind (5 mph), default cold and heat tolerance. Temperature is what it feels like outside.</caption>
-<thead><tr><th>Temperature</th><th class='wrap'>Wear</th></tr></thead><tbody>{wear_rows}</tbody></table></div>
+<div class='scroll'><table><caption>Dry, sunny, light wind (5 mph), default cold and heat tolerance. The temperature is the air, as your weather app shows it. Strong sun adds sunglasses, and a cap from 40°F up.</caption>
+<thead><tr><th>°F</th><th>°C</th><th class='wrap'>Wear</th></tr></thead><tbody>{wear_rows}</tbody></table></div>
+<p>Under cloud or in the dark, keep the warmer kit a few degrees longer: at 45°F, a light long sleeve, shorts or capris, and light gloves to start; at 70°F, a tee and shorts. In the dark, add a reflective vest.</p>
+
+{chr(10).join(band(*b) for b in BANDS)}
 
 <h2>What changes the answer</h2>
 <ul>
@@ -319,11 +360,11 @@ You should feel slightly cold at the door.</p></div>
 """
 wear_faq = [
     ("What should I wear running in 40 degrees?",
-     "In dry weather with light wind: a light long sleeve, shorts or capris, light gloves and a headband over the ears. Add a windproof layer if it's breezy or wet."),
+     "In dry, sunny weather with light wind: a long sleeve with a light vest, tights, light gloves and a headband over the ears. By 45°F, short sleeves with arm warmers and shorts are enough. Add a windproof layer if it's breezy and a shell if it's wet."),
     ("What should I wear running in 30 degrees?",
-     "A long sleeve with a light vest, tights, light gloves and a beanie over the ears, in dry weather with light wind."),
+     "A thermal top under a wind jacket, thermal tights, light gloves, a neck gaiter and a beanie over the ears, in dry weather with light wind. With 10 mph of wind or more, wear insulated gloves."),
     ("Should I wear shorts or tights?",
-     f"Shorts down to about 40°F for most runners in dry weather; tights below that. Legs warm up fast; hands and ears don't."),
+     "Shorts from about 45°F up on a dry, sunny day; tights at about 40°F and below. In between, shorts or capris. Legs warm up fast; hands and ears don't."),
     ("Why should I feel cold when I start a run?",
      "Running produces a lot of heat. Within the first mile you'll feel about 15–20°F warmer than standing still, so if you're comfortable at the door you'll be too hot by mile two."),
 ]
@@ -385,11 +426,11 @@ GUIDES = [
      "How much do heat and humidity slow your running pace?",
      "What drives the slowdown, why dew point matters, and why slower runners lose more."),
     (page("guides/what-to-wear-running-by-temperature/",
-          "What to wear running, by temperature | ArcPace",
-          "What to wear for a run at every temperature from 10°F to 90°F, and how wind, rain and sun change it. Dress for 15–20°F warmer than it is.",
-          "What to wear running, by temperature", wear_body, wear_faq, "What to wear running"),
+          "What to wear running by temperature: 0°F to 90°F chart",
+          "A singlet from 70°F, tee and shorts from 55°F, arm warmers from 45°F, tights at 40°F and below. A chart from 0°F to 90°F, and what wind and rain change.",
+          "What to wear running, by temperature", wear_body, wear_faq, "What to wear running", updated="2026-12-29", published="2026-10-14"),
      "What to wear running, by temperature",
-     "From 10°F to 90°F, and how wind, rain and sun change it."),
+     "From 0°F to 90°F, and how wind, rain and sun change it."),
     (page("guides/wbgt-running-heat-flags/",
           "WBGT and race heat flags, explained for runners | ArcPace",
           "WBGT is the heat-stress reading races use. Green below 64°F, Yellow 64–73°F, Red 73–82°F, Black 82°F and up. What each flag means for your run.",
@@ -414,7 +455,7 @@ for f in sorted((ROOT / "content").glob("*.html")):
         raise SystemExit(f"{f.name}: no value for {left}")
     path = f"guides/{meta['slug']}/"
     page(path, meta["title"], meta["description"], meta["h1"], body, meta["faq"], meta["crumb"],
-         meta.get("sources"), "General guidance, not medical advice", meta.get("updated", UPDATED))
+         meta.get("sources"), "General guidance, not medical advice", meta.get("updated", UPDATED), published=meta.get("published"))
     ARTICLES.append((path, meta["listTitle"], meta["listBlurb"]))
 ORDER = ["running-in-the-heat", "heat-illness-warning-signs", "running-in-the-cold", "rain-wind-storms-air-quality"]
 ARTICLES.sort(key=lambda a: ORDER.index(a[0].split("/")[1]) if a[0].split("/")[1] in ORDER else 99)

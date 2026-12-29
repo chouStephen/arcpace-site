@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Running Weather Calculator: Pace, Heat and What to Wear | ArcPace</title>
-<meta name="description" content="Free running weather calculator. Enter temperature, dew point, wind, sun and your easy pace: get a 0–100 run score, how many seconds per mile the weather costs, the race heat flag and what to wear.">
+<title>Running Weather Calculator: Adjusted Pace &amp; What to Wear</title>
+<meta name="description" content="A calm 70°F morning with a 69°F dew point costs a 10:00 miler about 22 seconds a mile. Enter your weather and pace: pace cost, run score and what to wear.">
 <link rel="canonical" href="https://arcpace.app/calculator/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Running Weather Calculator | ArcPace">
@@ -14,14 +14,14 @@
 <meta property="og:image" content="https://arcpace.app/img/og-v4.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<meta name="apple-itunes-app" content="app-id=6815307156">
+<meta name="apple-itunes-app" content="app-id=6815307156, app-argument=https://arcpace.app/open, affiliate-data=pt=129456503&amp;ct=web-banner&amp;mt=8">
 <link rel="stylesheet" href="/site-bar.css">
 <style>
-  :root { --bg:#FBFBFD; --ink:#1B1F2A; --dim:#5A6070; --faint:#8A90A0; --rule:#E6E8EE; --accent:#0E8A5C; --cell:#F1F3F7; --field:#FFFFFF; --bad:#B4372B; }
+  :root { --bg:#FBFBFD; --ink:#1B1F2A; --dim:#5A6070; --faint:#676D7D; --rule:#E6E8EE; --accent:#0E8A5C; --cell:#F1F3F7; --field:#FFFFFF; --bad:#B4372B; --on:#0D8258; --on-ink:#FFFFFF; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg:#07090F; --ink:#F4F6FB; --dim:rgba(244,246,251,0.72); --faint:rgba(244,246,251,0.42); --rule:rgba(255,255,255,0.10); --accent:#3DDC97; --cell:rgba(255,255,255,0.05); --field:rgba(255,255,255,0.06); --bad:#FF8A7A; color-scheme:dark; }
+    :root:not([data-theme="light"]) { --bg:#07090F; --ink:#F4F6FB; --dim:rgba(244,246,251,0.72); --faint:rgba(244,246,251,0.52); --rule:rgba(255,255,255,0.10); --accent:#3DDC97; --cell:rgba(255,255,255,0.05); --field:rgba(255,255,255,0.06); --bad:#FF8A7A; --on:#3DDC97; --on-ink:#07090F; color-scheme:dark; }
   }
-  :root[data-theme="dark"] { --bg:#07090F; --ink:#F4F6FB; --dim:rgba(244,246,251,0.72); --faint:rgba(244,246,251,0.42); --rule:rgba(255,255,255,0.10); --accent:#3DDC97; --cell:rgba(255,255,255,0.05); --field:rgba(255,255,255,0.06); --bad:#FF8A7A; color-scheme:dark; }
+  :root[data-theme="dark"] { --bg:#07090F; --ink:#F4F6FB; --dim:rgba(244,246,251,0.72); --faint:rgba(244,246,251,0.52); --rule:rgba(255,255,255,0.10); --accent:#3DDC97; --cell:rgba(255,255,255,0.05); --field:rgba(255,255,255,0.06); --bad:#FF8A7A; --on:#3DDC97; --on-ink:#07090F; color-scheme:dark; }
   :root[data-theme="light"] { color-scheme:light; }
   html { background:var(--bg); color:var(--ink); }
   body { margin:0; padding:0; font:16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing:antialiased; background:var(--bg); }
@@ -38,14 +38,26 @@
   .full { grid-column:1 / -1; }
   label { display:block; font-size:13px; font-weight:600; color:var(--faint); margin-bottom:4px; }
   input, select { width:100%; box-sizing:border-box; font:inherit; color:var(--ink); background:var(--field); border:1px solid var(--rule); border-radius:10px; padding:9px 10px; }
+  input[type="number"] { appearance:textfield; -moz-appearance:textfield; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
   input:focus, select:focus { outline:2px solid var(--accent); outline-offset:1px; }
   .units { display:flex; gap:6px; }
   .units button { flex:1; font:inherit; font-size:14px; padding:7px 0; border-radius:10px; border:1px solid var(--rule); background:var(--field); color:var(--dim); cursor:pointer; }
-  .units button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .units button[aria-pressed="true"] { background:var(--on); border-color:var(--on); color:var(--on-ink); font-weight:600; }
   .result { border:1px solid var(--rule); border-radius:16px; padding:18px; min-height:150px; }
+  .stale { opacity:0.45; }
   .top { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .top > div { flex:1 1 180px; }
   .ring { width:84px; height:84px; flex:none; }
   .ring text { font-weight:700; fill:var(--ink); }
+  .get { margin-top:16px; padding-top:16px; border-top:1px solid var(--rule); display:flex; align-items:center; justify-content:space-between; gap:12px 16px; flex-wrap:wrap; }
+  .get p { margin:0; color:var(--ink); flex:1 1 220px; }
+  /* The home page's badge (style.css .badge). */
+  .badge { display:inline-flex; align-items:center; gap:8px; height:52px; box-sizing:border-box; padding:0 18px 0 14px; background:#000; color:#fff; border:1px solid #A6A6A6; border-radius:10px; }
+  .badge:hover { text-decoration:none; }
+  .badge svg { width:26px; height:26px; margin-top:-3px; }
+  .badge span { display:flex; flex-direction:column; line-height:1; font-size:23px; font-weight:600; letter-spacing:-0.02em; }
+  .badge small { font-size:11px; font-weight:500; letter-spacing:0.01em; margin-bottom:2px; }
   .share { margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   .share button { font:inherit; font-weight:600; font-size:15px; padding:10px 16px; min-height:44px; border-radius:999px; border:1px solid var(--accent); background:none; color:var(--accent); cursor:pointer; }
   .share button:hover { background:color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -66,14 +78,14 @@
   .cta p { margin:0; color:var(--ink); }
   footer a { padding:6px 0; }
   footer { margin-top:56px; padding-top:16px; border-top:1px solid var(--rule); color:var(--faint); font-size:13px; display:flex; gap:14px; flex-wrap:wrap; }
-  @media (max-width:480px) { form, .cols { grid-template-columns:1fr; } }
+  @media (max-width:480px) { .cols { grid-template-columns:1fr; } }
 </style>
 <script>
   // A saved Light/Dark choice from the home page, before first paint.
   try { var t = localStorage.getItem('arcpace-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ArcPace running weather calculator","url":"https://arcpace.app/calculator/","applicationCategory":"HealthApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Run score, pace cost, race heat flag and what to wear for any weather and easy pace.","publisher":{"@type":"Organization","name":"ArcPace","url":"https://arcpace.app/"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the running weather calculator work?","acceptedAnswer":{"@type":"Answer","text":"It runs the same weather model as the ArcPace iPhone app. Temperature, dew point, sun, wind, rain and your own easy pace go in; a 0–100 run score, the seconds per mile the weather adds or saves, the race heat flag and what to wear come out."}},{"@type":"Question","name":"Why does it ask for dew point, not humidity?","acceptedAnswer":{"@type":"Answer","text":"Dew point measures the water in the air directly; relative humidity changes with the temperature through the day. Dew point tells you far more about how a run will feel. Most weather apps show it."}},{"@type":"Question","name":"Why does my pace matter?","acceptedAnswer":{"@type":"Answer","text":"Slower runners lose more time in the heat: they are out longer and make less cooling airflow. The calculator scales the cost to your easy pace."}},{"@type":"Question","name":"Can it use my forecast?","acceptedAnswer":{"@type":"Answer","text":"The ArcPace app does: it scores every hour of your local forecast and sends an evening note with tomorrow's best time to run. Free for iPhone."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the running weather calculator work?","acceptedAnswer":{"@type":"Answer","text":"It runs the same weather model as the ArcPace iPhone app. Temperature, dew point, sun, wind, rain and your own easy pace go in; a 0–100 run score, the seconds per mile the weather adds or saves, the race heat flag and what to wear come out."}},{"@type":"Question","name":"Why does it ask for dew point, not humidity?","acceptedAnswer":{"@type":"Answer","text":"Dew point measures the water in the air directly; relative humidity changes with the temperature through the day. Dew point tells you far more about how a run will feel. Most weather apps show it."}},{"@type":"Question","name":"Does it adjust pace for cold, wind and rain, or only heat?","acceptedAnswer":{"@type":"Answer","text":"All of them. Many pace calculators adjust only for heat and humidity. This one also counts wind, rain, snow and the cold, and a cool, dry day can come back negative: the weather saves you time. Two calm mornings before sunrise, at a 10:00 easy pace: 70°F with a 69°F dew point costs about 22 seconds a mile; 29°F and dry comes back a second or two a mile faster."}},{"@type":"Question","name":"Why does my pace matter?","acceptedAnswer":{"@type":"Answer","text":"Slower runners lose more time in the heat: they are out longer and make less cooling airflow. The calculator scales the cost to your easy pace."}},{"@type":"Question","name":"Can it use my forecast?","acceptedAnswer":{"@type":"Answer","text":"The ArcPace app does: it scores every hour of your local forecast and sends an evening note with tomorrow's best time to run. Free for iPhone."}}]}</script>
 </head>
 <body>
 <nav class="topbar" aria-label="Site"><div class="topbar-inner"><a class="brand" href="/" aria-label="ArcPace home"><img src="/img/icon.png" width="28" height="28" alt=""><span class="brand-name">ArcPace</span></a><div class="topnav"><a href="/calculator/" aria-current="page">Calculator</a><a href="/guides/">Guides</a></div><div class="theme" role="group" aria-label="Appearance">
@@ -91,6 +103,7 @@
 <h1>Running weather calculator</h1>
 <p class="lede">Enter the weather and your easy pace. Get a run score, how much the weather will cost your pace, the race heat flag and what to wear.</p>
 
+<!-- Temperature and dew point are type="number" with no inputmode: that iPhone keyboard has a minus key, the number pad has not. -->
 <form id="calc" novalidate>
   <div class="full">
     <label id="units-l">Units</label>
@@ -99,17 +112,26 @@
       <button type="button" data-units="metric" aria-pressed="false">°C, km/h, per km</button>
     </div>
   </div>
-  <div><label for="temp">Temperature <span class="u-t">°F</span></label><input id="temp" inputmode="numeric" value="80"></div>
-  <div><label for="dew">Dew point <span class="u-t">°F</span></label><input id="dew" inputmode="numeric" value="68"></div>
+  <div><label for="temp">Temperature <span class="u-t">°F</span></label><input id="temp" type="number" value="60"></div>
+  <div><label for="dew">Dew point <span class="u-t">°F</span></label><input id="dew" type="number" value="50"></div>
   <div><label for="wind">Wind <span class="u-w">mph</span></label><input id="wind" inputmode="numeric" value="5"></div>
   <div><label for="pace">Easy pace <span class="u-p">per mile</span></label><input id="pace" inputmode="numeric" value="10:00" placeholder="10:00"></div>
   <div><label for="sky">Sky</label>
-    <select id="sky"><option value="sun">Full sun</option><option value="partly">Partly cloudy</option><option value="cloudy">Overcast</option><option value="dark" selected>Dawn, dusk or dark</option></select></div>
+    <select id="sky"><option value="sun">Full sun</option><option value="partly">Partly cloudy</option><option value="cloudy">Overcast</option><option value="dark" selected>Dawn or dark</option></select></div>
   <div><label for="precip">Rain or snow</label>
     <select id="precip"><option value="none" selected>None</option><option value="light">Light rain</option><option value="heavy">Heavy rain</option><option value="snow">Snow</option><option value="thunder">Thunderstorms</option></select></div>
 </form>
 
-<section class="result" id="result" aria-live="polite"><p class="msg">Working it out…</p></section>
+<section class="result">
+  <div id="result" aria-live="polite"><p class="msg">Working it out…</p></div>
+  <div id="after" hidden>
+    <div class="get"><p>This is one hour. ArcPace scores every hour of your forecast, free.</p>
+      <a class="badge" href="https://apps.apple.com/app/apple-store/id6815307156?pt=129456503&amp;ct=web-calculator&amp;mt=8" aria-label="Download on the App Store">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+        <span><small>Download on the</small>App Store</span></a></div>
+    <div class="share"><button type="button" id="share">Share this result</button><span class="share-msg" role="status"></span></div>
+  </div>
+</section>
 <p class="note">Estimates for planning easy runs, from the model in the ArcPace app. Not medical advice: in real heat, slow down by feel and stop if you feel unwell.</p>
 
 <div class="cta"><p><strong>Want this for every hour of your forecast?</strong> ArcPace scores each hour 0–100, finds the best time to run today and tomorrow, and tells you what to wear. Free for iPhone. <a href="https://apps.apple.com/app/apple-store/id6815307156?pt=129456503&amp;ct=web-calculator&amp;mt=8">Get it on the App Store</a></p></div>
@@ -128,6 +150,7 @@
 <h2>Questions</h2>
 <details><summary>How does the running weather calculator work?</summary><p>It runs the same weather model as the ArcPace iPhone app. Temperature, dew point, sun, wind, rain and your own easy pace go in; a 0–100 run score, the seconds per mile the weather adds or saves, the race heat flag and what to wear come out.</p></details>
 <details><summary>Why does it ask for dew point, not humidity?</summary><p>Dew point measures the water in the air directly; relative humidity changes with the temperature through the day. Dew point tells you far more about how a run will feel. Most weather apps show it.</p></details>
+<details><summary>Does it adjust pace for cold, wind and rain, or only heat?</summary><p>All of them. Many pace calculators adjust only for heat and humidity. This one also counts wind, rain, snow and the cold, and a cool, dry day can come back negative: the weather saves you time. Two calm mornings before sunrise, at a 10:00 easy pace: 70°F with a 69°F dew point costs about 22 seconds a mile; 29°F and dry comes back a second or two a mile faster.</p></details>
 <details><summary>Why does my pace matter?</summary><p>Slower runners lose more time in the heat: they are out longer and make less cooling airflow. The calculator scales the cost to your easy pace.</p></details>
 <details><summary>Can it use my forecast?</summary><p>The ArcPace app does: it scores every hour of your local forecast and sends an evening note with tomorrow's best time to run. Free for iPhone.</p></details>
 
@@ -153,12 +176,15 @@
   var units = 'imperial';
   var $ = function (id) { return document.getElementById(id); };
   var out = $('result');
-  try { if (localStorage.getItem('calcUnits') === 'metric') setUnits('metric', false); } catch (e) {}
+  // The saved unit converts the boxes' °F defaults. Not under a link, which says its own units.
+  try { if (localStorage.getItem('calcUnits') === 'metric' && !new URLSearchParams(location.search).has('temp')) setUnits('metric'); } catch (e) {}
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // 9:30, 9.30 or 930: the iPhone's number pad has no colon.
   function paceSec(v) {
-    var m = String(v).trim().match(/^(\d{1,2})(?::(\d{1,2}))?$/);
-    return m ? Number(m[1]) * 60 + Number(m[2] || 0) : NaN;
+    v = String(v).trim();
+    var m = v.match(/^(\d{1,2})(?::(\d{1,2}))?$/) || v.match(/^(\d{1,2})\.?(\d{2})$/);
+    return m && Number(m[2] || 0) < 60 ? Number(m[1]) * 60 + Number(m[2] || 0) : NaN;
   }
   function fmtPace(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function num(id) { var n = Number($(id).value.trim()); return $(id).value.trim() !== '' && isFinite(n) ? Math.round(n) : NaN; }
@@ -190,9 +216,20 @@
       '<text x="42" y="50" text-anchor="middle" font-size="24">' + score + '</text></svg>';
   }
 
-  function show(a) {
-    var per = units === 'metric' ? 'km' : 'mile';
+  // On a warm hour a few seconds saved reads as no change, never as a faster day.
+  function warmAndFaster(a, i) { return a.paceCostSec < 0 && i.temp >= (i.units === 'metric' ? 24 : 75); }
+
+  function message(text) {
+    out.innerHTML = '<p class="msg">' + esc(text) + '</p>';
+    out.classList.remove('stale');
+    $('after').hidden = true;
+    last = null;
+  }
+
+  function show(a, i) {
+    var per = i.units === 'metric' ? 'km' : 'mile';
     var cost = a.paceCostSec === 0 ? 'No change to your pace'
+      : warmAndFaster(a, i) ? 'About no change to your pace'
       : a.paceCostSec > 0 ? '<strong>+' + a.paceCostSec + ' s per ' + per + '</strong> slower at the same effort'
       : '<strong>' + Math.abs(a.paceCostSec) + ' s per ' + per + '</strong> faster at the same effort';
     var list = function (xs) { return '<ul>' + xs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; };
@@ -202,17 +239,17 @@
       '<span class="flag" style="background:' + (FLAG[a.heatFlag] || '#ccc') + (a.heatFlag === 'Black' ? ';color:#fff' : '') + '">' + esc(a.heatFlag) + ' heat flag</span></div></div>' +
       (a.hazard ? '<p class="hazard" style="margin-top:12px">' + esc(a.hazard) + '</p>' : '') +
       (a.limitedBy.length ? '<p style="margin:12px 0 0">Held back by: ' + esc(a.limitedBy.join(', ')) + '</p>' : '') +
-      '<div class="cols"><div><h3>Wear</h3>' + list(a.wear) + '</div><div><h3>Bring</h3>' + list(a.bring) + '</div></div>' +
-      '<div class="share"><button type="button" id="share">Share this result</button><span class="share-msg" role="status"></span></div>';
-    last = a;
-    $('share').addEventListener('click', share);
+      '<div class="cols"><div><h3>Wear</h3>' + list(a.wear) + '</div><div><h3>Bring</h3>' + list(a.bring) + '</div></div>';
+    out.classList.remove('stale');
+    $('after').hidden = false;
+    last = { a: a, i: i };
   }
 
   // ---- A result you can send. ----
   // The inputs live in the address, so a link opens on the same weather.
   var SKY = ['sun', 'partly', 'cloudy', 'dark'], PRECIP = ['none', 'light', 'heavy', 'snow', 'thunder'];
   function inputs() {
-    return { temp: num('temp'), dew: num('dew'), wind: num('wind'), pace: $('pace').value.trim(), sky: $('sky').value, precip: $('precip').value, units: units };
+    return { temp: num('temp'), dew: num('dew'), wind: num('wind'), pace: fmtPace(paceSec($('pace').value)), sky: $('sky').value, precip: $('precip').value, units: units };
   }
   function linkFor(i) {
     var q = new URLSearchParams({ temp: i.temp, dew: i.dew, wind: i.wind, pace: i.pace, sky: i.sky, precip: i.precip });
@@ -223,23 +260,23 @@
   function fromLink() {
     var q = new URLSearchParams(location.search);
     if (!q.has('temp')) return;
-    // A link without units is in °F: it must not be read in this browser's saved units.
-    setUnits(q.get('units') === 'metric' ? 'metric' : 'imperial', false);
+    // A link without units is in °F. Converting first keeps a box the link leaves out right in °C.
+    setUnits(q.get('units') === 'metric' ? 'metric' : 'imperial');
     ['temp', 'dew', 'wind'].forEach(function (id) { var v = q.get(id); if (v !== null && /^-?\d{1,3}$/.test(v)) $(id).value = v; });
-    var p = q.get('pace'); if (p && !isNaN(paceSec(p))) $('pace').value = p;
+    var p = q.get('pace'); if (p && !isNaN(paceSec(p))) $('pace').value = fmtPace(paceSec(p));
     if (SKY.indexOf(q.get('sky')) >= 0) $('sky').value = q.get('sky');
     if (PRECIP.indexOf(q.get('precip')) >= 0) $('precip').value = q.get('precip');
   }
   function shareText(a, i) {
     var t = i.units === 'metric' ? '°C' : '°F', per = i.units === 'metric' ? '/km' : '/mi';
-    var cost = a.paceCostSec === 0 ? 'no pace cost' : (a.paceCostSec > 0 ? '+' : '−') + Math.abs(a.paceCostSec) + ' s' + per;
+    var cost = a.paceCostSec === 0 || warmAndFaster(a, i) ? 'no pace cost' : (a.paceCostSec > 0 ? '+' : '−') + Math.abs(a.paceCostSec) + ' s' + per;
     return 'Run score ' + a.score + ' (' + a.band + '), ' + cost + ' at a ' + i.pace + per + ' easy pace: ' +
       i.temp + t + ', dew point ' + i.dew + t + '. What does your weather cost you?';
   }
   function say(msg) { var m = document.querySelector('.share-msg'); if (m) { m.textContent = msg; setTimeout(function () { m.textContent = ''; }, 2500); } }
   function share() {
     if (!last) return;
-    var i = inputs(), url = linkFor(i), text = shareText(last, i);
+    var url = linkFor(last.i), text = shareText(last.a, last.i);
     if (navigator.share) {
       navigator.share({ title: 'ArcPace running weather calculator', text: text, url: url }).catch(function () {});
       return;
@@ -250,28 +287,68 @@
       function () { window.prompt('Copy this link', all); });
   }
 
+  // The API's own limits, said in words.
+  var LIMITS = {
+    imperial: { temp: [-20, 115], dew: [-40, 90], wind: [0, 60], pace: [180, 1800] },
+    metric: { temp: [-30, 46], dew: [-40, 32], wind: [0, 100], pace: [112, 1118] }
+  };
+  /** What stops these inputs being scored, or ''. */
+  function problem(i) {
+    var p = paceSec($('pace').value), l = LIMITS[units], m = units === 'metric';
+    var off = function (v, r) { return v < r[0] || v > r[1]; };
+    var range = function (name, r, unit) { return name + ' must be between ' + String(r[0]).replace('-', '−') + ' and ' + String(r[1]) + ' ' + unit + '.'; };
+    if ([i.temp, i.dew, i.wind, p].some(isNaN)) return 'Fill in every box: whole numbers, and pace as minutes:seconds.';
+    if (off(i.temp, l.temp)) return range('Temperature', l.temp, m ? '°C' : '°F');
+    if (off(i.dew, l.dew)) return range('Dew point', l.dew, m ? '°C' : '°F');
+    if (off(i.wind, l.wind)) return range('Wind', l.wind, m ? 'km/h' : 'mph');
+    if (off(p, l.pace)) return range('Pace', l.pace.map(fmtPace), m ? 'per km' : 'per mile');
+    if (i.dew > i.temp) return 'The dew point can\'t be above the temperature.';
+    return '';
+  }
+
   var timer, seq = 0;
-  function run() {
-    var t = num('temp'), d = num('dew'), w = num('wind'), p = paceSec($('pace').value);
-    if ([t, d, w, p].some(isNaN)) { out.innerHTML = '<p class="msg">Fill in every box: whole numbers, and pace as minutes:seconds.</p>'; return; }
-    if (d > t) { out.innerHTML = '<p class="msg">The dew point can\'t be above the temperature.</p>'; return; }
-    var q = new URLSearchParams({ temp: t, dew: d, wind: w, sky: $('sky').value, precip: $('precip').value, pace: p, units: units });
-    var mine = ++seq;
+  function run(done) {
+    clearTimeout(timer);
+    var mine = ++seq;  // an answer still on its way belongs to the old boxes
+    var i = inputs(), wrong = problem(i);
+    if (wrong) {
+      // Half-typed (10:30 passes through 1:03): keep the last result, dimmed, until the box is left.
+      if (last && !done && document.activeElement && document.activeElement.tagName === 'INPUT') { out.classList.add('stale'); return; }
+      message(wrong);
+      return;
+    }
+    var q = new URLSearchParams({ temp: i.temp, dew: i.dew, wind: i.wind, sky: i.sky, precip: i.precip, pace: paceSec(i.pace), units: i.units });
     fetch(API + '?' + q).then(function (r) {
       return r.json().then(function (b) { if (!r.ok) throw new Error(b.error || 'Failed'); return b; });
-    }).then(function (a) { if (mine === seq) { show(a); try { history.replaceState(null, '', linkFor(inputs())); } catch (e) {} } })
-      .catch(function (e) { if (mine === seq) out.innerHTML = '<p class="msg">' + esc(/fetch|network|load/i.test(e.message) ? 'Couldn\'t reach the calculator. Check your connection and try again.' : e.message) + '</p>'; });
+    }).then(function (a) { if (mine === seq) { show(a, i); try { history.replaceState(null, '', linkFor(i)); } catch (e) {} } })
+      .catch(function (e) { if (mine === seq) message(/fetch|network|load/i.test(e.message) ? 'Couldn\'t reach the calculator. Check your connection and try again.' : e.message); });
   }
-  function later() { clearTimeout(timer); timer = setTimeout(run, 350); }
+  function later() { clearTimeout(timer); timer = setTimeout(function () { run(); }, 350); }
 
   document.querySelectorAll('[data-units]').forEach(function (b) { b.addEventListener('click', function () { setUnits(b.dataset.units); run(); }); });
+  $('share').addEventListener('click', share);
+  // Until the dew point is set by hand (or by a link), it follows the temperature, 10 °F below: a cold morning
+  // shouldn't start with an error about a box nobody touched.
+  var dewSet = new URLSearchParams(location.search).has('dew');
+  $('dew').addEventListener('input', function () { dewSet = true; });
+  $('temp').addEventListener('input', function () {
+    var t = num('temp');
+    if (!dewSet && !isNaN(t)) $('dew').value = units === 'metric' ? Math.max(-40, t - 6) : Math.max(-40, t - 10);
+  });
   $('calc').addEventListener('input', later);
-  $('calc').addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  // Leaving a box: show the pace as it was read, and say what's wrong if anything is.
+  $('calc').addEventListener('change', function () {
+    var p = paceSec($('pace').value);
+    if (!isNaN(p)) $('pace').value = fmtPace(p);
+    run(true);
+  });
+  $('calc').addEventListener('submit', function (e) { e.preventDefault(); run(true); });
   fromLink();
   run();
 })();
 </script>
 <script src="/theme.js"></script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8eb1d101134840ad957fc4443d5d909c"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- "spa": false: run() rewrites the address after each result, which would count as a page view. -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8eb1d101134840ad957fc4443d5d909c", "spa": false}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
